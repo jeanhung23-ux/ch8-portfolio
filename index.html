@@ -713,7 +713,7 @@
       status.classList.remove('hidden', 'bg-rose-50', 'text-rose-700');
       status.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
 
-      const webhook = localStorage.getItem('ch8_webhook');
+      const webhook = localStorage.getItem('ch8_webhook') || 'https://script.google.com/macros/s/AKfycbxoi9JOQnwnU7ykb_dDM3DZ5M8mM_lpB4J4ovnJ3QK8TkVEPRmhjd5lrEuZcU0k55if/exec';
       if (webhook) {
         try {
           await fetch(webhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
