@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ch8 — Applied AI &amp; Zero-API Workflow Automation Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    .bg-grid-light {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    .card-elevated {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 12px 32px -6px rgba(37, 99, 235, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600/15 selection:text-blue-900 overflow-x-hidden">
+
+  <!-- ==================== 1. STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- ch8 Monogram Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-600 p-[1.5px] shadow-sm shadow-blue-600/20">
+            <div class="w-full h-full rounded-[10.5px] bg-white flex items-center justify-center">
+              <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="27" height="27" rx="6.5" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 2" />
+                <circle cx="25.5" cy="6.5" r="2" fill="#0D9488" />
+                <text x="16" y="20" text-anchor="middle" fill="#0F172A" font-family="JetBrains Mono, monospace" font-weight="800" font-size="11.5" letter-spacing="-0.5">ch8</text>
+              </svg>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-bold text-sm sm:text-base text-slate-900 tracking-tight leading-none">
+              ch8 <span class="text-slate-400 font-normal">—</span> <span class="text-blue-600" data-i18n="brandSub">Applied AI &amp; Automation</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mt-1" data-i18n="brandTagline">
+              Zero-API Static Studio
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#offers" class="hover:text-blue-600 transition-colors" data-i18n="navOffers">Offers</a>
+          <a href="#capabilities" class="hover:text-blue-600 transition-colors" data-i18n="navCapabilities">12 Services</a>
+          <a href="#poc-lab" class="hover:text-blue-600 transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+            <span data-i18n="navPocLab">PoC Lab</span>
+          </a>
+          <a href="#client-inquiry" class="hover:text-blue-600 transition-colors" data-i18n="navInquiry">Inquiry</a>
+        </nav>
+
+        <!-- Actions: EN | 繁中 Toggle Pill + Sheets Setup -->
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="Language Switcher">
+            <button type="button" id="langBtn-en" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-bold bg-blue-600 text-white shadow-sm transition-all">EN</button>
+            <button type="button" id="langBtn-zh" onclick="setLanguage('zh')" class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">繁中</button>
+          </div>
+
+          <button
+            type="button"
+            onclick="openSheetsModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-500 hover:text-teal-700 hover:bg-teal-50/50 transition-all"
+          >
+            <span id="headerWebhookDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="hidden sm:inline" data-i18n="btnSheetsSetup">Google Sheets Setup</span>
+            <span class="sm:hidden" data-i18n="btnSheetsShort">Sheets</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenuDrawer" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+      <a href="#offers" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-blue-600 hover:bg-blue-50" data-i18n="navOffers">Offers</a>
+      <a href="#capabilities" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50" data-i18n="navCapabilities">12 Services</a>
+      <a href="#poc-lab" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-teal-700 hover:bg-teal-50" data-i18n="navPocLab">PoC Lab</a>
+      <a href="#client-inquiry" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50" data-i18n="navInquiry">Inquiry</a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO SECTION ==================== -->
+  <section class="relative pt-14 pb-20 sm:pt-20 sm:pb-24 bg-grid-light border-b border-slate-200 overflow-hidden bg-gradient-to-b from-white via-slate-50 to-slate-50">
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] h-[280px] bg-blue-500/10 blur-[110px] rounded-full"></div>
+    <div class="pointer-events-none absolute bottom-0 right-10 w-[380px] h-[220px] bg-teal-500/10 blur-[100px] rounded-full"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-mono text-slate-700 mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span class="font-semibold text-blue-600">ch8</span>
+          <span class="text-slate-300">|</span>
+          <span data-i18n="heroBadge">APPLIED AI, BI ANALYTICS &amp; ZERO-API AUTOMATION STUDIO</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
+          <span data-i18n="heroTitle1">Fast-ROI Applied AI, BI &amp;</span>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-600" data-i18n="heroTitleHighlight">Zero-API Workflow Automation</span>
+          <span data-i18n="heroTitle2">With 100% Client Ownership.</span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed" data-i18n="heroSubtitle">
+          ch8 builds productized B2B automation systems, edge computer vision pilots, BI analytics dashboards, localization &amp; AI training, interactive mini-games, RSVP sites, and micro-storefronts hosted directly in your own accounts.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#offers" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all">
+            <span data-i18n="heroCtaOffers">Explore B2B Offers</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="#poc-lab" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm bg-white text-slate-900 border border-slate-200 hover:border-teal-500 hover:text-teal-700 shadow-sm transition-all">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span data-i18n="heroCtaLab">Launch PoC Lab</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Trust Strip -->
+      <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+        <div class="card-surface rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500" data-i18n="stat1Lbl">B2B Offers</div>
+          <div class="text-2xl sm:text-3xl font-extrabold font-mono text-blue-600 mt-1" data-i18n="stat1Val">3 Packages</div>
+          <div class="text-xs text-slate-500 mt-1" data-i18n="stat1Sub">Fixed USD Scope &amp; Retainer</div>
+        </div>
+        <div class="card-surface rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500" data-i18n="stat2Lbl">Core Services</div>
+          <div class="text-2xl sm:text-3xl font-extrabold font-mono text-teal-600 mt-1" data-i18n="stat2Val">12 Services</div>
+          <div class="text-xs text-slate-500 mt-1" data-i18n="stat2Sub">AI, Data, Web &amp; Media</div>
+        </div>
+        <div class="card-surface rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500" data-i18n="stat3Lbl">Billing Terms</div>
+          <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 mt-1">50 / 25 / 25</div>
+          <div class="text-xs text-slate-500 mt-1" data-i18n="stat3Sub">Max 2 Revisions</div>
+        </div>
+        <div class="card-surface rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500" data-i18n="stat4Lbl">Live Sandbox</div>
+          <div class="text-2xl sm:text-3xl font-extrabold font-mono text-blue-600 mt-1" data-i18n="stat4Val">6 Demos</div>
+          <div class="text-xs text-slate-500 mt-1" data-i18n="stat4Sub">Zero-API Browser Execution</div>
+        </div>
+      </div>
+
+      <!-- Highlighted Billing Terms Pill -->
+      <div class="mt-6 max-w-3xl mx-auto text-center space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-50 border border-teal-200 text-xs font-mono font-semibold text-teal-800">
+          <span>&#10003;</span>
+          <span data-i18n="heroTermsBanner">50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions</span>
+        </div>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-medium text-blue-800 max-w-2xl">
+          <span class="font-mono font-bold text-blue-600 shrink-0">API</span>
+          <span data-i18n="apiIntegrationNote">API integrations are fully supported for client services (using client-owned accounts/API keys). For my own portfolio demos, I intentionally run them zero-API to avoid extra hosting/API costs.</span>
+        </div>
+      </div>
+
+      <!-- Featured Hero Visual Showcase Banner (20941_2.png) -->
+      <div class="mt-10 max-w-5xl mx-auto">
+        <div class="p-[1.5px] rounded-2xl bg-gradient-to-r from-blue-600/35 via-teal-500/35 to-blue-600/35 shadow-xl shadow-blue-600/10">
+          <div class="relative rounded-[14.5px] overflow-hidden bg-white border border-slate-200/80">
+            <img
+              src="20941_2.png"
+              alt="ch8 Edge AI Workstation Connected to Cloud Analytics & Workflow Icons"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/1200x600/F8FAFC/2563EB?text=ch8+Edge+AI+%26+Cloud+Analytics';"
+              class="w-full h-56 sm:h-80 lg:h-[420px] object-cover object-center rounded-2xl"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 flex flex-wrap items-end justify-between gap-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-sm text-xs font-semibold text-slate-900">
+                <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                <span data-i18n="heroImgBadge">Edge AI Box &rarr; Hybrid Cloud Analytics &amp; Workflows (Taipei Studio)</span>
+      <!-- Core Visual Showcase / Architecture Gallery (6 Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-blue-400 transition-all">
+          <img
+            src="20944.jpg"
+            alt="AI Neural Network, Vision Scanner & Workflow Architecture"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/2563EB?text=AI+Neural+Pipelines';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-blue-600 uppercase" data-i18n="gal1Tag">AI CORE</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal1Title">AI Neural Network, Vision Scanner &amp; Workflow Architecture</div>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-teal-400 transition-all">
+          <img
+            src="20945.jpg"
+            alt="Automated Industrial PCB Computer Vision & Edge Inspection"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/0D9488?text=Industrial+PCB+Vision';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-teal-600 uppercase" data-i18n="gal2Tag">EDGE VISION</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal2Title">Automated Industrial PCB Computer Vision &amp; Edge Inspection</div>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-blue-400 transition-all">
+          <img
+            src="20946.jpg"
+            alt="Zero-Touch Workflow Automation & Back-Office Autopilot"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/2563EB?text=Workflow+Autopilot';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-blue-600 uppercase" data-i18n="gal3Tag">RPA &amp; OPS</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal3Title">Zero-Touch Workflow Automation &amp; Back-Office Autopilot</div>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-teal-400 transition-all">
+          <img
+            src="20947.jpg"
+            alt="Micro-Website Storefront, Digital VIP RSVP Pass & Drone Mini-Game"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/0D9488?text=Digital+Apps+%26+Games';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-teal-600 uppercase" data-i18n="gal4Tag">DIGITAL APPS</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal4Title">Micro-Website Storefront, Digital VIP RSVP Pass &amp; Drone Mini-Game</div>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-blue-400 transition-all">
+          <img
+            src="20943.png"
+            alt="Cafe/Retail POS Analytics Sync & Automated Inventory Tracking"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/2563EB?text=POS+Analytics+Sync';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-blue-600 uppercase" data-i18n="gal5Tag">POS &amp; RETAIL</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal5Title">Cafe/Retail POS Analytics Sync &amp; Automated Inventory Tracking</div>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl overflow-hidden flex flex-col hover:border-teal-400 transition-all">
+          <img
+            src="20942.png"
+            alt="Optical PCB Inspection Lab with Edge Hardware & Live Analytics"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/640x360/F8FAFC/0D9488?text=Optical+PCB+Lab';"
+            class="w-full h-44 object-cover rounded-t-2xl border-b border-slate-200"
+          />
+          <div class="p-3.5">
+            <div class="text-[10px] font-mono font-bold text-teal-600 uppercase" data-i18n="gal6Tag">AOI LAB</div>
+            <div class="text-xs font-bold text-slate-900 mt-0.5" data-i18n="gal6Title">Optical PCB Inspection Lab with Edge Hardware &amp; Live Analytics</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Offer 1 -->
+        <div class="card-surface rounded-3xl p-7 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200" data-i18n="off1Badge">OFFER 01 // OPS</span>
+              <span class="text-[11px] font-mono text-slate-500" data-i18n="offMilestone">50/25/25 • Max 2 Revisions</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900" data-i18n="off1Title">Zero-Touch Ops &amp; Revenue Digest</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="off1Desc">
+              Automated daily/weekly executive reporting consolidating sales, POS, ad spend, and inventory alerts directly into Slack, Email, or Google Sheets.
+            </p>
+            <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 font-mono">
+              <div class="text-[11px] text-slate-500 uppercase" data-i18n="offBuildLbl">One-Time Build (USD)</div>
+              <div class="text-2xl font-extrabold text-slate-900">$2,000 – $4,500</div>
+              <div class="text-xs text-teal-700 font-semibold pt-1" data-i18n="off1Retainer">Retainer: $400 – $900 / mo</div>
+            </div>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off1D1">Multi-source POS / ERP / CRM extraction into Google Sheets</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off1D2">Scheduled anomaly &amp; KPI summary digest to Slack / Email</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="offSharedOwnership">Client-owned tool accounts • 50/25/25 • Max 2 revisions</span></li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectServiceAndScroll('Zero-Touch Ops & Revenue Digest', '$1,500–$5,000 USD', 'offer1')" class="mt-6 w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 transition-all" data-i18n="btnSelectOffer">Select Offer &rarr;</button>
+        </div>
+
+        <!-- Offer 2 -->
+        <div class="card-elevated rounded-3xl p-7 border-2 border-blue-600 flex flex-col justify-between relative">
+          <div class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-blue-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider" data-i18n="offPopular">FASTEST ROI</div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200" data-i18n="off2Badge">OFFER 02 // SALES</span>
+              <span class="text-[11px] font-mono text-slate-500" data-i18n="offMilestone">50/25/25 • Max 2 Revisions</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900" data-i18n="off2Title">24/7 AI Lead Intake &amp; Qualification System</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="off2Desc">
+              Always-on inquiry capture, automated lead scoring, CRM/Sheets enrichment, and instant personalized follow-up routing so you never miss a qualified buyer.
+            </p>
+            <div class="mt-5 p-4 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-1 font-mono">
+              <div class="text-[11px] text-slate-600 uppercase" data-i18n="offBuildLbl">One-Time Build (USD)</div>
+              <div class="text-2xl font-extrabold text-blue-700">$1,800 – $4,000</div>
+              <div class="text-xs text-teal-700 font-semibold pt-1" data-i18n="off2Retainer">Retainer: $350 – $850 / mo</div>
+            </div>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off2D1">Web / LINE / Email lead capture with instant scoring rules</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off2D2">Auto-drafted replies &amp; booking link routing 24/7</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="offSharedOwnership">Client-owned tool accounts • 50/25/25 • Max 2 revisions</span></li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectServiceAndScroll('24/7 AI Lead Intake & Qualification System', '$1,500–$5,000 USD', 'offer2')" class="mt-6 w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 transition-all" data-i18n="btnSelectOffer">Select Offer &rarr;</button>
+        </div>
+
+        <!-- Offer 3 -->
+        <div class="card-surface rounded-3xl p-7 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200" data-i18n="off3Badge">OFFER 03 // FINANCE</span>
+              <span class="text-[11px] font-mono text-slate-500" data-i18n="offMilestone">50/25/25 • Max 2 Revisions</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900" data-i18n="off3Title">Back-Office Invoice &amp; Document Autopilot</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="off3Desc">
+              Automated OCR extraction, line-item validation, duplicate checking, and structured ledger entry for vendor invoices, receipts, and purchase orders.
+            </p>
+            <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 font-mono">
+              <div class="text-[11px] text-slate-500 uppercase" data-i18n="offBuildLbl">One-Time Build (USD)</div>
+              <div class="text-2xl font-extrabold text-slate-900">$2,500 – $5,500</div>
+              <div class="text-xs text-teal-700 font-semibold pt-1" data-i18n="off3Retainer">Retainer: $500 – $1,200 / mo</div>
+            </div>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off3D1">PDF / scan OCR parsing into clean Google Sheets / ERP rows</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="off3D2">Tax ID, total mismatch &amp; duplicate invoice flagging</span></li>
+              <li class="flex items-start gap-2"><span class="text-teal-600 font-bold">&#10003;</span><span data-i18n="offSharedOwnership">Client-owned tool accounts • 50/25/25 • Max 2 revisions</span></li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectServiceAndScroll('Back-Office Invoice & Document Autopilot', '$1,500–$5,000 USD', 'offer3')" class="mt-6 w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 transition-all" data-i18n="btnSelectOffer">Select Offer &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Milestone & Ownership Note -->
+      <div class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-i18n="offFootNote">50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions. All workflows run inside your client-owned tool accounts with zero vendor lock-in.</span>
+        <span class="font-mono font-semibold text-teal-700 shrink-0" data-i18n="offCurrencyNote">All pricing in USD ($)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. EXPANDED 12 CORE CAPABILITIES & SERVICES GRID ==================== -->
+  <section id="capabilities" class="py-20 border-b border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-teal-600" data-i18n="capKicker">02 // Full Service Catalog</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-2" data-i18n="capHeading">12 Core Capabilities &amp; Services</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl" data-i18n="capSubtitle">
+            End-to-end applied AI, big data analytics, localization, creative web builds, drone capture, and team enablement.
+          </p>
+        </div>
+        <a href="#poc-lab" class="text-xs font-mono font-semibold text-blue-600 hover:text-blue-700" data-i18n="capLinkLab">Open 6-in-1 PoC Lab &rarr;</a>
+      </div>
+
+      <!-- API Note Banner -->
+      <div class="mb-8 rounded-2xl bg-blue-50/80 border border-blue-200 px-4 py-3 flex items-start sm:items-center gap-2.5 text-xs text-blue-900">
+        <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-mono font-bold text-[10px] shrink-0">API</span>
+        <span data-i18n="apiIntegrationNote">API integrations are fully supported for client services (using client-owned accounts/API keys). For my own portfolio demos, I intentionally run them zero-API to avoid extra hosting/API costs.</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 01 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">01</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s1Title">Computer Vision &amp; Defect Inspection</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s1Desc">Real-time YOLOv8/v10/v12 &amp; OpenCV pipelines for industrial PCB QA, retail shelf compliance, and logistics parcel OCR.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">YOLOv8/v10/v12</span>
+            <button type="button" onclick="openPocModule('vision')" class="text-blue-600 font-semibold" data-i18n="btnDemo1">Demo 1 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 02 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">02</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s2Title">Workflow RPA &amp; Data Automation</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s2Desc">Headless Playwright bots, Google Apps Script, and Sheets pipelines that replace repetitive ERP/POS copy-paste tasks.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Playwright • Sheets</span>
+            <button type="button" onclick="openPocModule('roi')" class="text-teal-600 font-semibold" data-i18n="btnDemo2">Demo 2 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 03 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">03</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s3Title">Edge-to-Cloud AI Architecture</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s3Desc">Private inference on NVIDIA Jetson Orin or local RTX workstations with optional encrypted hybrid cloud telemetry.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Jetson • RTX • Hybrid</span>
+            <button type="button" onclick="openPocModule('arch')" class="text-blue-600 font-semibold" data-i18n="btnDemo3">Demo 3 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 04 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">04</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s4Title">Interactive HTML5 Mini-Games</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s4Desc">60 FPS offline canvas mini-games built for brand campaigns, trade-show kiosks, and mobile engagement.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">60 FPS Canvas</span>
+            <button type="button" onclick="openPocModule('game')" class="text-teal-600 font-semibold" data-i18n="btnPlay4">Play 4 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 05 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">05</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s5Title">Digital RSVP Event Invitations</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s5Desc">VIP digital passes, QR check-in readiness, custom event themes, and real-time Google Sheets guest-list sync.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">VIP Pass • QR Sync</span>
+            <button type="button" onclick="openPocModule('rsvp')" class="text-blue-600 font-semibold" data-i18n="btnDemo5">Demo 5 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 06 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">06</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s6Title">Instant Micro-Websites &amp; Storefronts</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s6Desc">Zero-API static sites, pop-up menus, and group-order carts hosted free on GitHub Pages or Netlify.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Static • Group Order</span>
+            <button type="button" onclick="openPocModule('web')" class="text-teal-600 font-semibold" data-i18n="btnDemo6">Demo 6 &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 07 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">07</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s7Title">Big Data Analytics &amp; BI Dashboards</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s7Desc">Python, R, and SQL analytics pipelines with executive KPI tracking dashboards and automated trend reporting.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Python • R • SQL</span>
+            <button type="button" onclick="selectServiceAndScroll('Big Data Analytics & BI Dashboards', '$1,500–$5,000 USD', 's7')" class="text-blue-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 08 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">08</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s8Title">Social Media Management &amp; Content Pipelines</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s8Desc">Automated scheduling workflows, bilingual copywriting, and AI-assisted visual production for consistent brand reach.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Scheduling • AI Visuals</span>
+            <button type="button" onclick="selectServiceAndScroll('Social Media Management & Content Pipelines', 'Under $1,500 USD', 's8')" class="text-teal-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 09 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">09</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s9Title">ESG, Financial &amp; Marketing Translation / Localization</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s9Desc">High-accuracy EN ↔ 繁中 localization for ESG sustainability reports, financial disclosures, and brand campaigns (Trados-ready).</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">EN ↔ 繁中 • Trados</span>
+            <button type="button" onclick="selectServiceAndScroll('ESG, Financial & Marketing Translation / Localization', 'Under $1,500 USD', 's9')" class="text-blue-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 10 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">10</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s10Title">AI Data Labeling &amp; Model QA</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s10Desc">Precision bounding-box annotation, machine translation post-editing (MTPE), and structured evaluation for computer vision &amp; LLMs.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">BBox • MTPE • Eval</span>
+            <button type="button" onclick="selectServiceAndScroll('AI Data Labeling & Model QA', 'Under $1,500 USD', 's10')" class="text-teal-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 11 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-blue-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4 font-mono font-bold text-xs">11</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s11Title">Aerial Drone &amp; Geospatial Data Capture</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s11Desc">Drone survey workflows, aerial imagery collection, orthomosaic prep, and clean geospatial datasets for inspection &amp; mapping.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Drone • Dataset Prep</span>
+            <button type="button" onclick="selectServiceAndScroll('Aerial Drone & Geospatial Data Capture', '$1,500–$5,000 USD', 's11')" class="text-blue-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- 12 -->
+        <div class="card-surface rounded-3xl p-6 flex flex-col justify-between hover:border-teal-400 transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 font-mono font-bold text-xs">12</div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="s12Title">AI Workflow Training &amp; Team Workshops</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed" data-i18n="s12Desc">Practical hands-on corporate upskilling on prompt engineering, no-code/low-code automation, and daily AI productivity.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500">Corporate Upskilling</span>
+            <button type="button" onclick="selectServiceAndScroll('AI Workflow Training & Team Workshops', 'Under $1,500 USD', 's12')" class="text-teal-600 font-semibold" data-i18n="btnInquire">Inquire &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. INTERACTIVE 6-IN-1 ZERO-API POC LAB ==================== -->
+  <section id="poc-lab" class="py-20 border-b border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="text-xs font-mono font-semibold uppercase tracking-widest text-teal-600" data-i18n="labKicker">03 // Interactive Sandbox</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-2" data-i18n="labHeading">Interactive 6-in-1 Zero-API PoC Lab</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2" data-i18n="labSubtitle">
+          Every simulator below runs 100% locally in your browser with zero external API keys.
+        </p>
+        <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 max-w-2xl text-left sm:text-center">
+          <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono font-bold text-[10px] shrink-0">API</span>
+          <span data-i18n="apiIntegrationNote">API integrations are fully supported for client services (using client-owned accounts/API keys). For my own portfolio demos, I intentionally run them zero-API to avoid extra hosting/API costs.</span>
+        </div>
+      </div>
+
+      <!-- PoC Lab Tab Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-6" role="tablist">
+        <button type="button" id="pocTabBtn-vision" onclick="switchPocTab('vision')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm text-left flex items-center justify-between">
+          <span data-i18n="tab1Title">1. Vision &amp; Defect Inspector</span><span class="font-mono text-[10px] opacity-80">01</span>
+        </button>
+        <button type="button" id="pocTabBtn-roi" onclick="switchPocTab('roi')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between">
+          <span data-i18n="tab2Title">2. Workflow ROI Simulator</span><span class="font-mono text-[10px] opacity-80">02</span>
+        </button>
+        <button type="button" id="pocTabBtn-arch" onclick="switchPocTab('arch')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between">
+          <span data-i18n="tab3Title">3. Edge-to-Cloud Configurator</span><span class="font-mono text-[10px] opacity-80">03</span>
+        </button>
+        <button type="button" id="pocTabBtn-game" onclick="switchPocTab('game')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between">
+          <span data-i18n="tab4Title">4. Drone Delivery Run Game</span><span class="font-mono text-[10px] opacity-80">04</span>
+        </button>
+        <button type="button" id="pocTabBtn-rsvp" onclick="switchPocTab('rsvp')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between">
+          <span data-i18n="tab5Title">5. Digital RSVP Invitation</span><span class="font-mono text-[10px] opacity-80">05</span>
+        </button>
+        <button type="button" id="pocTabBtn-web" onclick="switchPocTab('web')" class="poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between">
+          <span data-i18n="tab6Title">6. Micro-Website Storefront</span><span class="font-mono text-[10px] opacity-80">06</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: REAL-TIME VISION & DEFECT INSPECTOR -->
+      <div id="pocPanel-vision" class="poc-panel rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+          <img
+            src="20942.png"
+            alt="Optical PCB Inspection Lab with Edge Hardware & Live Analytics"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x360/F8FAFC/2563EB?text=Optical+PCB+Inspection+Lab';"
+            class="w-full h-40 sm:h-48 object-cover rounded-2xl"
+          />
+          <div class="absolute bottom-3 left-3 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/95 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+            <span data-i18n="tab1ImgCap">Optical PCB Inspection Lab • Edge Hardware &amp; Live Analytics</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 space-y-4">
+            <div>
+              <span class="text-xs font-mono font-semibold text-blue-600">ch8-vision</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-1" data-i18n="vTitle">Real-Time Vision &amp; Defect Inspector</h3>
+            </div>
+            <div class="space-y-2">
+              <button type="button" id="visionSceneBtn-pcb" onclick="setVisionScene('pcb')" class="vision-scene-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-xs font-semibold text-slate-900" data-i18n="vScene1Title">Industrial PCB Inspection</button>
+              <button type="button" id="visionSceneBtn-retail" onclick="setVisionScene('retail')" class="vision-scene-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700" data-i18n="vScene2Title">Retail Shelf &amp; Café Bar</button>
+              <button type="button" id="visionSceneBtn-logistics" onclick="setVisionScene('logistics')" class="vision-scene-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700" data-i18n="vScene3Title">Logistics Parcel Sorting</button>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div class="flex justify-between text-xs font-medium">
+                <span data-i18n="vConfLabel">Confidence Threshold</span>
+                <span id="visionConfDisplay" class="font-mono font-bold text-blue-600">0.55</span>
+              </div>
+              <input id="visionConfSlider" type="range" min="0.25" max="0.95" step="0.05" value="0.55" oninput="handleVisionSlider()" class="w-full accent-blue-600 cursor-pointer" />
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="visionPauseBtn" onclick="toggleVisionPause()" class="py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100">Pause</button>
+                <button type="button" onclick="selectServiceAndScroll('Computer Vision & Defect Inspection', '$1,500–$5,000 USD', 'vision')" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700" data-i18n="vScopeBtn">Inquire &rarr;</button>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 shadow-md">
+            <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs font-mono">
+              <span id="visionCanvasHeader" class="text-slate-100">ch8-vision // PCB_AOI_LINE_01</span>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="text-slate-400">FPS: <b id="visionHudFps" class="text-teal-400">58.4</b></span>
+                <span class="text-slate-400"><span data-i18n="vHudLat">LATENCY</span>: <b id="visionHudLatency" class="text-sky-400">11.4ms</b></span>
+                <span class="text-slate-400"><span data-i18n="vHudDef">DEFECTS</span>: <b id="visionHudDefects" class="text-rose-400">1</b></span>
+                <span id="streamStateBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">LIVE</span>
+              </div>
+            </div>
+            <div id="visionCanvasContainer" class="relative w-full aspect-[16/9] bg-slate-950">
+              <canvas id="visionCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: WORKFLOW AUTOMATION & ROI SIMULATOR -->
+      <div id="pocPanel-roi" class="poc-panel hidden rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+            <img
+              src="20946.jpg"
+              alt="Zero-Touch Workflow Automation & Back-Office Autopilot"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x360/F8FAFC/0D9488?text=Workflow+Automation+%26+Autopilot';"
+              class="w-full h-44 sm:h-48 object-cover rounded-2xl"
+            />
+            <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-white/95 border border-slate-200 text-[10px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab2ImgCap1">Zero-Touch Back-Office Autopilot</div>
+          </div>
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+            <img
+              src="20943.png"
+              alt="Cafe/Retail POS-to-Sheets Analytics Sync & Automated Inventory Tracking"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x360/F8FAFC/2563EB?text=POS-to-Sheets+Automation';"
+              class="w-full h-44 sm:h-48 object-cover rounded-2xl"
+            />
+            <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-white/95 border border-slate-200 text-[10px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab2ImgCap2">Cafe / Retail POS-to-Sheets Automation</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <span class="text-xs font-mono font-semibold text-teal-600">ch8-rpa</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-1" data-i18n="rpaTitle">Workflow Automation &amp; ROI Simulator</h3>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1.5">
+                  <span data-i18n="rpaWeeklyHoursLabel">Weekly Manual Hours</span>
+                  <span id="roiWeeklyHoursVal" class="font-mono font-bold text-blue-600">20 hrs / wk</span>
+                </div>
+                <input id="roiWeeklyHoursSlider" type="range" min="4" max="80" step="2" value="20" oninput="recalculateRoi()" class="w-full accent-blue-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1.5">
+                  <span data-i18n="rpaRateLabel">Hourly Labor Cost (USD $)</span>
+                  <span id="roiRateVal" class="font-mono font-bold text-teal-600">$35 USD / hr</span>
+                </div>
+                <input id="roiRateSlider" type="range" min="15" max="150" step="5" value="35" oninput="recalculateRoi()" class="w-full accent-teal-600 cursor-pointer" />
+              </div>
+            </div>
+            <button type="button" onclick="runAutomationSimulation()" class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 text-white" data-i18n="rpaRunBtn">
+              Run Playwright + Sheets Sync Simulation &rarr;
+            </button>
+          </div>
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs text-slate-500" data-i18n="rpaOutHoursLabel">Annual Hours Saved</div>
+                <div id="roiOutHours" class="text-2xl font-extrabold font-mono text-blue-600 mt-1">884 hrs</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs text-slate-500" data-i18n="rpaOutSavingsLabel">Annual USD Savings</div>
+                <div id="roiOutSavings" class="text-2xl font-extrabold font-mono text-teal-600 mt-1">$30,940 USD</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs text-slate-500" data-i18n="rpaOutPaybackLabel">Est. Payback</div>
+                <div id="roiOutPayback" class="text-2xl font-extrabold font-mono text-slate-900 mt-1">5.9 Weeks</div>
+              </div>
+            </div>
+            <div class="rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
+              <div class="px-4 py-2 bg-slate-800 border-b border-slate-700 flex justify-between text-xs font-mono">
+                <span class="text-slate-200">ch8-playwright // sync-worker.js</span>
+                <span id="rpaTerminalBadge" class="text-emerald-400">READY</span>
+              </div>
+              <div id="rpaTerminalOutput" class="p-4 font-mono text-xs text-slate-200 space-y-1.5 h-52 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: EDGE-TO-CLOUD ARCHITECTURE CONFIGURATOR -->
+      <div id="pocPanel-arch" class="poc-panel hidden rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+          <img
+            src="20945.jpg"
+            alt="Automated Industrial PCB Computer Vision & Edge Inspection"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x360/F8FAFC/2563EB?text=Computer+Vision+%26+Edge+Hardware';"
+            class="w-full h-44 sm:h-52 object-cover rounded-2xl"
+          />
+          <div class="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-white/95 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab3ImgCap">Edge Inspection Hardware &amp; Automated PCB Vision</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div id="archCard-1" onclick="selectArchTier(1)" class="arch-tier-card cursor-pointer rounded-2xl p-5 border-2 border-blue-600 bg-white shadow-sm">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-50 text-blue-700">EDGE</span>
+            <h4 class="text-base font-bold text-slate-900 mt-2" data-i18n="arch1Name">NVIDIA Jetson Orin</h4>
+            <p class="text-xs text-slate-600 mt-1" data-i18n="arch1Use">Air-gapped industrial edge node for 1–4 cameras.</p>
+            <div class="mt-3 pt-3 border-t border-slate-100 text-xs font-mono flex justify-between"><span>Latency:</span><span class="text-blue-600 font-bold">8–14 ms</span></div>
+          </div>
+          <div id="archCard-2" onclick="selectArchTier(2)" class="arch-tier-card cursor-pointer rounded-2xl p-5 border border-slate-200 bg-white hover:border-blue-300">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-700">ON-PREM</span>
+            <h4 class="text-base font-bold text-slate-900 mt-2" data-i18n="arch2Name">Local RTX Workstation</h4>
+            <p class="text-xs text-slate-600 mt-1" data-i18n="arch2Use">Multi-stream RTSP node + private local LLM/RAG.</p>
+            <div class="mt-3 pt-3 border-t border-slate-100 text-xs font-mono flex justify-between"><span>Latency:</span><span class="text-blue-600 font-bold">12–22 ms</span></div>
+          </div>
+          <div id="archCard-3" onclick="selectArchTier(3)" class="arch-tier-card cursor-pointer rounded-2xl p-5 border border-slate-200 bg-white hover:border-blue-300">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-50 text-teal-700">HYBRID</span>
+            <h4 class="text-base font-bold text-slate-900 mt-2" data-i18n="arch3Name">Hybrid Cloud-Edge</h4>
+            <p class="text-xs text-slate-600 mt-1" data-i18n="arch3Use">Local filtering with encrypted Google Sheets telemetry.</p>
+            <div class="mt-3 pt-3 border-t border-slate-100 text-xs font-mono flex justify-between"><span>Sync:</span><span class="text-teal-600 font-bold">1.2s JSON</span></div>
+          </div>
+        </div>
+        <div class="mt-5 rounded-2xl bg-white border border-slate-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <div id="archDetailTitle" class="text-xs font-mono font-bold text-blue-600">Selected: NVIDIA Jetson Orin</div>
+            <p id="archDetailDesc" class="text-xs text-slate-600 mt-1"></p>
+          </div>
+          <button type="button" onclick="selectServiceAndScroll('Edge-to-Cloud AI Architecture', '$5,000–$15,000+ USD', 'edge')" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white" data-i18n="archSelectBtn">Select Tier &rarr;</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: DRONE DELIVERY RUN MINI-GAME -->
+      <div id="pocPanel-game" class="poc-panel hidden rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+          <img
+            src="20947.jpg"
+            alt="Micro-Website, Digital RSVP Pass & Drone Delivery Mini-Game Showcase"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x360/F8FAFC/0D9488?text=Interactive+Digital+Apps+%26+Mini-Game';"
+            class="w-full h-44 sm:h-52 object-cover rounded-2xl"
+          />
+          <div class="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-white/95 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab4ImgCap">Interactive HTML5 Campaign Mini-Game</div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900" data-i18n="gameTitle">Drone Delivery Run</h3>
+            <p class="text-xs text-slate-600" data-i18n="gameDesc">Collect Teal Data Pods (+10 pts) and avoid Red Barriers using mouse, ↑/↓ keys, or touch.</p>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+              <div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500" data-i18n="gameScoreLbl">SCORE</div><div id="gameScoreDisplay" class="text-base font-extrabold text-blue-600">0</div></div>
+              <div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500" data-i18n="gameBestLbl">BEST</div><div id="gameBestDisplay" class="text-base font-extrabold text-teal-600">0</div></div>
+              <div class="bg-white border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500" data-i18n="gameShieldLbl">SHIELD</div><div id="gameLivesDisplay" class="text-base font-extrabold text-rose-600">3</div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onmousedown="nudgeDrone(-32)" ontouchstart="event.preventDefault(); nudgeDrone(-32)" class="py-2.5 rounded-xl bg-white border border-slate-200 font-mono text-xs font-bold" data-i18n="gameBtnUp">&uarr; UP</button>
+              <button type="button" onmousedown="nudgeDrone(32)" ontouchstart="event.preventDefault(); nudgeDrone(32)" class="py-2.5 rounded-xl bg-white border border-slate-200 font-mono text-xs font-bold" data-i18n="gameBtnDown">&darr; DOWN</button>
+            </div>
+            <button type="button" onclick="startOrRestartGame()" class="w-full py-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white" data-i18n="gameBtnStart">Start / Restart</button>
+          </div>
+          <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 shadow-md">
+            <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex justify-between text-xs font-mono">
+              <span class="text-slate-100">ch8-game // DRONE_DELIVERY_RUN</span>
+              <span id="gameStatusText" class="text-emerald-400">READY</span>
+            </div>
+            <div id="gameCanvasContainer" class="relative w-full aspect-[16/10] bg-slate-950 select-none">
+              <canvas id="miniGameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DIGITAL RSVP INVITATION -->
+      <div id="pocPanel-rsvp" class="poc-panel hidden rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+          <img
+            src="20947.jpg"
+            alt="Digital VIP RSVP Pass & Event Check-In Showcase"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x360/F8FAFC/2563EB?text=Digital+VIP+RSVP+Pass';"
+            class="w-full h-44 sm:h-52 object-cover rounded-2xl"
+          />
+          <div class="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-white/95 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab5ImgCap">Digital VIP RSVP Pass &amp; Live Guest-List Sync</div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900" data-i18n="rsvpTitle">Digital RSVP Event Invitation Simulator</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="rsvpThemeBtn-modern" onclick="setRsvpTheme('modern')" class="rsvp-theme-btn py-2 px-3 rounded-xl text-xs font-semibold border-2 border-blue-600 bg-blue-50 text-blue-700" data-i18n="rsvpTheme1">Tech Summit</button>
+              <button type="button" id="rsvpThemeBtn-gala" onclick="setRsvpTheme('gala')" class="rsvp-theme-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700" data-i18n="rsvpTheme2">Executive Gala</button>
+              <button type="button" id="rsvpThemeBtn-botanical" onclick="setRsvpTheme('botanical')" class="rsvp-theme-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700" data-i18n="rsvpTheme3">Garden Party</button>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="rsvpNameLbl">Guest Name</label>
+                <input type="text" id="rsvpGuestName" value="Sophia Lin" oninput="updateRsvpPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="rsvpStatusLbl">Status</label>
+                <select id="rsvpAttendance" onchange="updateRsvpPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                  <option value="attending_vip" data-i18n="rsvpOptAttend">Attending (VIP)</option>
+                  <option value="attending_guest" data-i18n="rsvpOptPlus1">Attending + 1</option>
+                  <option value="decline" data-i18n="rsvpOptDecline">Decline</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 space-y-4">
+            <div id="rsvpPassCard" class="rounded-3xl p-6 border-2 border-blue-200 bg-gradient-to-br from-white via-blue-50/50 to-teal-50/50 shadow-md">
+              <span id="rsvpEventTag" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-blue-600 text-white">ch8 VIP PASS</span>
+              <h4 id="rsvpEventTitle" class="text-xl font-extrabold text-slate-900 mt-2">2026 AI &amp; Automation Showcase</h4>
+              <p id="rsvpEventMeta" class="text-xs text-slate-600 mt-0.5">Oct 24 • 18:30 • Taipei Pavilion</p>
+              <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-2 gap-4 text-xs">
+                <div><span class="text-slate-500 font-mono text-[10px]">GUEST</span><div id="rsvpPreviewName" class="font-bold text-slate-900 text-base">Sophia Lin</div></div>
+                <div><span class="text-slate-500 font-mono text-[10px]">STATUS</span><div id="rsvpPreviewStatus" class="font-bold text-emerald-600">Attending (VIP)</div></div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200 p-3.5 font-mono text-[11px] text-blue-700 overflow-x-auto" id="rsvpSheetRowPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: INSTANT MICRO-WEBSITE STOREFRONT -->
+      <div id="pocPanel-web" class="poc-panel hidden rounded-3xl p-5 sm:p-8 bg-slate-50 border border-slate-200 card-elevated">
+        <div class="mb-6 rounded-2xl overflow-hidden border border-slate-200 bg-white relative">
+          <img
+            src="20943.png"
+            alt="Cafe/Retail POS Analytics Sync & Group-Order Storefront"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x360/F8FAFC/0D9488?text=Micro-Website+Storefront+%26+POS';"
+            class="w-full h-44 sm:h-52 object-cover rounded-2xl"
+          />
+          <div class="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-white/95 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 shadow-sm" data-i18n="tab6ImgCap">Instant Cafe / Retail Storefront &amp; POS Sync</div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-lg font-bold text-slate-900" data-i18n="webTitle">Instant Micro-Website &amp; Group-Order Demo</h3>
+              <div class="flex gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                <button type="button" onclick="setStoreTheme('blue')" id="storeTheme-blue" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white">Cobalt</button>
+                <button type="button" onclick="setStoreTheme('teal')" id="storeTheme-teal" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600">Matcha</button>
+                <button type="button" onclick="setStoreTheme('amber')" id="storeTheme-amber" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600">Roastery</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+              <div id="storeBannerHeader" class="px-5 py-4 bg-gradient-to-r from-blue-600 to-teal-600 text-white flex justify-between items-center">
+                <div class="font-bold" data-i18n="webBannerTitle">Kuro Studio Pour-Over &amp; Pastry</div>
+                <span class="text-[11px] font-mono bg-white/20 px-2.5 py-0.5 rounded-full">OPEN</span>
+              </div>
+              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3" id="storeCatalogGrid"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-4">
+            <div class="rounded-3xl bg-white border border-slate-200 p-5 space-y-3">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <span class="text-sm font-bold" data-i18n="webCartTitle">Live Cart</span>
+                <button type="button" onclick="resetStoreCart()" class="text-xs font-mono text-rose-600" data-i18n="webClearBtn">Clear</button>
+              </div>
+              <div id="storeCartList" class="space-y-2 text-xs min-h-[80px]"></div>
+              <div class="flex justify-between pt-2 border-t border-slate-100 font-mono">
+                <span class="text-xs text-slate-600" data-i18n="webTotalLbl">Subtotal (USD)</span>
+                <span id="storeCartTotal" class="font-extrabold text-blue-600 text-lg">$13.50</span>
+              </div>
+            </div>
+            <pre id="storeOrderJsonPreview" class="rounded-2xl bg-slate-900 text-emerald-300 p-4 font-mono text-[11px] overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. CLIENT REQUIREMENTS INQUIRY FORM & LOG ==================== -->
+  <section id="client-inquiry" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-teal-600" data-i18n="formKicker">04 // Client Intake</span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900" data-i18n="formHeading">Client Requirements Form</h2>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="formSubtitle">
+            Submit your project scope below. Submissions save locally (ch8_inquiries) with 1-click UTF-8 CSV export and sync directly to Google Sheets when GOOGLE_SCRIPT_URL is configured.
+          </p>
+          <div class="card-surface rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="formWebhookDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span id="formWebhookLabel" class="text-xs font-mono font-semibold text-slate-900">Local + CSV Ready</span>
+              </div>
+              <button type="button" onclick="openSheetsModal()" class="text-xs font-mono font-semibold text-blue-600 underline" data-i18n="btnSheetsSetup">Google Sheets Setup</button>
+            </div>
+            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed" data-i18n="formTermsReminder">
+              50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions • Client-owned accounts.
+            </div>
+            <div class="pt-3 border-t border-slate-100 text-xs text-blue-800 leading-relaxed flex items-start gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono font-bold text-[10px] shrink-0 mt-0.5">API</span>
+              <span data-i18n="apiIntegrationNote">API integrations are fully supported for client services (using client-owned accounts/API keys). For my own portfolio demos, I intentionally run them zero-API to avoid extra hosting/API costs.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="ch8InquiryForm" onsubmit="handleInquirySubmit(event)" class="card-elevated rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="fldName">Contact Name</span> *</label>
+                <input type="text" id="inpFullName" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="fldCompany">Company / Org</label>
+                <input type="text" id="inpCompany" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-blue-600 focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="fldEmail">Email</span> *</label>
+                <input type="email" id="inpWorkEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="fldCategory">Project / Offer Category</span> *</label>
+                <select id="inpCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-blue-600 focus:outline-none">
+                  <optgroup label="B2B Automation Offers">
+                    <option value="Zero-Touch Ops & Revenue Digest">Zero-Touch Ops &amp; Revenue Digest</option>
+                    <option value="24/7 AI Lead Intake & Qualification System">24/7 AI Lead Intake &amp; Qualification System</option>
+                    <option value="Back-Office Invoice & Document Autopilot">Back-Office Invoice &amp; Document Autopilot</option>
+                  </optgroup>
+                  <optgroup label="12 Core Capabilities & Services">
+                    <option value="Computer Vision & Defect Inspection">Computer Vision &amp; Defect Inspection</option>
+                    <option value="Workflow RPA & Data Automation">Workflow RPA &amp; Data Automation</option>
+                    <option value="Edge-to-Cloud AI Architecture">Edge-to-Cloud AI Architecture</option>
+                    <option value="Interactive HTML5 Mini-Games">Interactive HTML5 Mini-Games</option>
+                    <option value="Digital RSVP Event Invitations">Digital RSVP Event Invitations</option>
+                    <option value="Instant Micro-Websites & Storefronts">Instant Micro-Websites &amp; Storefronts</option>
+                    <option value="Big Data Analytics & BI Dashboards">Big Data Analytics &amp; BI Dashboards</option>
+                    <option value="Social Media Management & Content Pipelines">Social Media Management &amp; Content Pipelines</option>
+                    <option value="ESG, Financial & Marketing Translation / Localization">ESG, Financial &amp; Marketing Translation / Localization</option>
+                    <option value="AI Data Labeling & Model QA">AI Data Labeling &amp; Model QA</option>
+                    <option value="Aerial Drone & Geospatial Data Capture">Aerial Drone &amp; Geospatial Data Capture</option>
+                    <option value="AI Workflow Training & Team Workshops">AI Workflow Training &amp; Team Workshops</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="fldBudget">Budget Tier (USD)</label>
+                <select id="inpBudget" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                  <option value="Under $1,500 USD">Under $1,500</option>
+                  <option value="$1,500–$5,000 USD" selected>$1,500–$5,000</option>
+                  <option value="$5,000–$15,000+ USD">$5,000–$15,000+</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="fldTimeline">Timeline</label>
+                <select id="inpTimeline" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                  <option value="Rapid (3-7 Days)">Rapid (3–7 Days)</option>
+                  <option value="Urgent (1-2 Weeks)">Urgent (1–2 Weeks)</option>
+                  <option value="Standard (3-6 Weeks)" selected>Standard (3–6 Weeks)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="fldPayment">Payment Preference</label>
+                <select id="inpPayment" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                  <option value="Wise (International)">Wise (International)</option>
+                  <option value="Bank Transfer (Taiwan)">Bank Transfer (Taiwan)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="fldReq">Requirements</span> *</label>
+              <textarea id="inpRequirements" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-blue-600 focus:outline-none"></textarea>
+            </div>
+            <button type="submit" id="submitInquiryBtn" class="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20" data-i18n="btnSubmit">
+              Submit Inquiry &rarr;
+            </button>
+          </form>
+
+          <div id="inquirySuccessBanner" class="hidden mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center justify-between gap-3">
+            <div class="text-xs font-bold text-slate-900" id="successBannerText">Saved!</div>
+            <button type="button" onclick="exportInquiriesCsv()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white" data-i18n="btnExportCsv">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline Submissions Log -->
+      <div class="mt-12 rounded-3xl p-6 bg-white border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="logHeading">Offline Submissions Log</h3>
+            <span id="logEntryCount" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-blue-100 text-blue-700">0</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportInquiriesCsv()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white" data-i18n="btnExportCsv">Export CSV</button>
+            <button type="button" onclick="clearStoredInquiries()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-rose-600" data-i18n="btnClearLog">Clear</button>
+          </div>
+        </div>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 font-mono uppercase text-[11px]">
+                <th class="py-2.5 px-3">ID</th>
+                <th class="py-2.5 px-3" data-i18n="thClient">Client</th>
+                <th class="py-2.5 px-3" data-i18n="thCategory">Offer / Service</th>
+                <th class="py-2.5 px-3" data-i18n="thBudget">Budget (USD)</th>
+                <th class="py-2.5 px-3" data-i18n="thPayment">Payment</th>
+                <th class="py-2.5 px-3" data-i18n="thStatus">Status</th>
+                <th class="py-2.5 px-3" data-i18n="thReq">Requirements</th>
+              </tr>
+            </thead>
+            <tbody id="clientLogTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. CLEAN FOOTER ==================== -->
+  <footer class="border-t border-slate-200 py-8 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div><span class="font-mono font-bold text-blue-600">ch8</span> &bull; <span data-i18n="footerCopy">&copy; 2026 ch8. Applied AI &amp; Zero-API Workflow Automation Studio.</span></div>
+      <div class="flex gap-4 font-mono">
+        <button type="button" onclick="openSheetsModal()" class="hover:text-blue-600" data-i18n="btnSheetsSetup">Google Sheets Setup</button>
+        <a href="#offers" class="hover:text-blue-600" data-i18n="navOffers">Offers</a>
+        <a href="#capabilities" class="hover:text-blue-600" data-i18n="navCapabilities">12 Services</a>
+        <a href="#poc-lab" class="hover:text-teal-600" data-i18n="navPocLab">PoC Lab</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== GOOGLE SHEETS SETUP MODAL ==================== -->
+  <div id="sheetsSetupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-bold text-slate-900" data-i18n="modalTitle">Google Sheets Webhook Setup</h3>
+        <button type="button" onclick="closeSheetsModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">&#10005;</button>
+      </div>
+      <div class="flex gap-2">
+        <input type="url" id="modalScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
+        <button type="button" onclick="saveModalWebhookUrl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white" data-i18n="modalSaveBtn">Save</button>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold" data-i18n="modalStepsHeading">Apps Script Setup (Code.gs):</span>
+          <button type="button" id="copyAppsScriptBtn" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-blue-600 text-white" data-i18n="modalCopyBtn">Copy Code</button>
+        </div>
+        <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1">
+          <li data-i18n="modalStep1">Open Google Sheets &rarr; Extensions &rarr; Apps Script.</li>
+          <li data-i18n="modalStep2">Paste the code below into Code.gs and click Save.</li>
+          <li data-i18n="modalStep3">Deploy &rarr; New deployment &rarr; Web app (Execute as: Me, Access: Anyone).</li>
+          <li data-i18n="modalStep4">Paste the URL into GOOGLE_SCRIPT_URL in index.html or above.</li>
+        </ol>
+        <pre id="appsScriptSourceCode" class="p-3 rounded-xl bg-slate-900 text-[11px] font-mono text-emerald-300 overflow-x-auto">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp","ID","Name","Company","Email","Category","Budget (USD)","Timeline","Payment","Requirements"]);
+  }
+  sheet.appendRow([data.timestamp,data.id,data.fullName,data.company,data.workEmail,data.category,data.budget,data.timeline,data.payment,data.requirements]);
+  return ContentService.createTextOutput(JSON.stringify({status:"ok",id:data.id})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="ch8Toast" class="hidden fixed bottom-5 right-5 z-50 rounded-2xl bg-slate-900 px-4 py-3 text-xs text-white shadow-xl">
+    <span id="ch8ToastMsg">Ready</span>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "";
+    const STORAGE_KEY = "ch8_inquiries";
+    const OVERRIDE_KEY = "ch8_sheets_webhook_override";
+    const LANG_KEY = "ch8_lang_pref";
+    let currentLang = localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en";
+
+    const I18N = {
+      en: {
+        brandSub: "Applied AI & Automation", brandTagline: "Zero-API Static Studio",
+        navOffers: "Offers", navCapabilities: "12 Services", navPocLab: "PoC Lab", navInquiry: "Inquiry",
+        btnSheetsSetup: "Google Sheets Setup", btnSheetsShort: "Sheets",
+        heroBadge: "APPLIED AI, BI ANALYTICS & ZERO-API AUTOMATION STUDIO",
+        heroTitle1: "Fast-ROI Applied AI, BI &", heroTitleHighlight: "Zero-API Workflow Automation", heroTitle2: "With 100% Client Ownership.",
+        heroSubtitle: "ch8 builds productized B2B automation systems, edge computer vision pilots, BI analytics dashboards, localization & AI training, interactive mini-games, RSVP sites, and micro-storefronts hosted directly in your own accounts.",
+        heroCtaOffers: "Explore B2B Offers", heroCtaLab: "Launch PoC Lab",
+        heroTermsBanner: "50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions",
+        heroImgBadge: "Edge AI Box → Hybrid Cloud Analytics & Workflows (Taipei Studio)",
+        heroImgTag: "ch8 // Live Architecture",
+        gal1Tag: "AI CORE", gal1Title: "AI Neural Network, Vision Scanner & Workflow Architecture",
+        gal2Tag: "EDGE VISION", gal2Title: "Automated Industrial PCB Computer Vision & Edge Inspection",
+        gal3Tag: "RPA & OPS", gal3Title: "Zero-Touch Workflow Automation & Back-Office Autopilot",
+        gal4Tag: "DIGITAL APPS", gal4Title: "Micro-Website Storefront, Digital VIP RSVP Pass & Drone Mini-Game",
+        gal5Tag: "POS & RETAIL", gal5Title: "Cafe/Retail POS Analytics Sync & Automated Inventory Tracking",
+        gal6Tag: "AOI LAB", gal6Title: "Optical PCB Inspection Lab with Edge Hardware & Live Analytics",
+        tab1ImgCap: "Optical PCB Inspection Lab • Edge Hardware & Live Analytics",
+        tab2ImgCap1: "Zero-Touch Back-Office Autopilot",
+        tab2ImgCap2: "Cafe / Retail POS-to-Sheets Automation",
+        tab3ImgCap: "Edge Inspection Hardware & Automated PCB Vision",
+        tab4ImgCap: "Interactive HTML5 Campaign Mini-Game",
+        tab5ImgCap: "Digital VIP RSVP Pass & Live Guest-List Sync",
+        tab6ImgCap: "Instant Cafe / Retail Storefront & POS Sync",
+        apiIntegrationNote: "API integrations are fully supported for client services (using client-owned accounts/API keys). For my own portfolio demos, I intentionally run them zero-API to avoid extra hosting/API costs.",
+        stat1Lbl: "B2B Offers", stat1Val: "3 Packages", stat1Sub: "Fixed USD Scope & Retainer",
+        stat2Lbl: "Core Services", stat2Val: "12 Services", stat2Sub: "AI, Data, Web & Media",
+        stat3Lbl: "Billing Terms", stat3Sub: "Max 2 Revisions",
+        stat4Lbl: "Live Sandbox", stat4Val: "6 Demos", stat4Sub: "Zero-API Browser Execution",
+        offKicker: "01 // Productized B2B Packages", offHeading: "B2B Automation Offers",
+        offSubtitle: "Transparent USD pricing with rapid ROI. Every engagement uses 50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions, deployed into client-owned tool accounts.",
+        offBadgeTerms: "50/25/25 Billing • Max 2 Revisions • Client-Owned", offPopular: "FASTEST ROI",
+        offMilestone: "50/25/25 • Max 2 Revisions", offBuildLbl: "One-Time Build (USD)", btnSelectOffer: "Select Offer →",
+        offSharedOwnership: "Client-owned tool accounts • 50/25/25 • Max 2 revisions",
+        off1Badge: "OFFER 01 // OPS", off1Title: "Zero-Touch Ops & Revenue Digest", off1Desc: "Automated daily/weekly executive reporting consolidating sales, POS, ad spend, and inventory alerts directly into Slack, Email, or Google Sheets.", off1Retainer: "Retainer: $400 – $900 / mo", off1D1: "Multi-source POS / ERP / CRM extraction into Google Sheets", off1D2: "Scheduled anomaly & KPI summary digest to Slack / Email",
+        off2Badge: "OFFER 02 // SALES", off2Title: "24/7 AI Lead Intake & Qualification System", off2Desc: "Always-on inquiry capture, automated lead scoring, CRM/Sheets enrichment, and instant personalized follow-up routing so you never miss a qualified buyer.", off2Retainer: "Retainer: $350 – $850 / mo", off2D1: "Web / LINE / Email lead capture with instant scoring rules", off2D2: "Auto-drafted replies & booking link routing 24/7",
+        off3Badge: "OFFER 03 // FINANCE", off3Title: "Back-Office Invoice & Document Autopilot", off3Desc: "Automated OCR extraction, line-item validation, duplicate checking, and structured ledger entry for vendor invoices, receipts, and purchase orders.", off3Retainer: "Retainer: $500 – $1,200 / mo", off3D1: "PDF / scan OCR parsing into clean Google Sheets / ERP rows", off3D2: "Tax ID, total mismatch & duplicate invoice flagging",
+        offFootNote: "50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions. All workflows run inside your client-owned tool accounts with zero vendor lock-in.",
+        offCurrencyNote: "All pricing in USD ($)",
+        capKicker: "02 // Full Service Catalog", capHeading: "12 Core Capabilities & Services", capSubtitle: "End-to-end applied AI, big data analytics, localization, creative web builds, drone capture, and team enablement.", capLinkLab: "Open 6-in-1 PoC Lab →",
+        s1Title: "Computer Vision & Defect Inspection", s1Desc: "Real-time YOLOv8/v10/v12 & OpenCV pipelines for industrial PCB QA, retail shelf compliance, and logistics parcel OCR.", btnDemo1: "Demo 1 →",
+        s2Title: "Workflow RPA & Data Automation", s2Desc: "Headless Playwright bots, Google Apps Script, and Sheets pipelines that replace repetitive ERP/POS copy-paste tasks.", btnDemo2: "Demo 2 →",
+        s3Title: "Edge-to-Cloud AI Architecture", s3Desc: "Private inference on NVIDIA Jetson Orin or local RTX workstations with optional encrypted hybrid cloud telemetry.", btnDemo3: "Demo 3 →",
+        s4Title: "Interactive HTML5 Mini-Games", s4Desc: "60 FPS offline canvas mini-games built for brand campaigns, trade-show kiosks, and mobile engagement.", btnPlay4: "Play 4 →",
+        s5Title: "Digital RSVP Event Invitations", s5Desc: "VIP digital passes, QR check-in readiness, custom event themes, and real-time Google Sheets guest-list sync.", btnDemo5: "Demo 5 →",
+        s6Title: "Instant Micro-Websites & Storefronts", s6Desc: "Zero-API static sites, pop-up menus, and group-order carts hosted free on GitHub Pages or Netlify.", btnDemo6: "Demo 6 →",
+        s7Title: "Big Data Analytics & BI Dashboards", s7Desc: "Python, R, and SQL analytics pipelines with executive KPI tracking dashboards and automated trend reporting.",
+        s8Title: "Social Media Management & Content Pipelines", s8Desc: "Automated scheduling workflows, bilingual copywriting, and AI-assisted visual production for consistent brand reach.",
+        s9Title: "ESG, Financial & Marketing Translation / Localization", s9Desc: "High-accuracy EN ↔ 繁中 localization for ESG sustainability reports, financial disclosures, and brand campaigns (Trados-ready).",
+        s10Title: "AI Data Labeling & Model QA", s10Desc: "Precision bounding-box annotation, machine translation post-editing (MTPE), and structured evaluation for computer vision & LLMs.",
+        s11Title: "Aerial Drone & Geospatial Data Capture", s11Desc: "Drone survey workflows, aerial imagery collection, orthomosaic prep, and clean geospatial datasets for inspection & mapping.",
+        s12Title: "AI Workflow Training & Team Workshops", s12Desc: "Practical hands-on corporate upskilling on prompt engineering, no-code/low-code automation, and daily AI productivity.",
+        btnInquire: "Inquire →",
+        labKicker: "03 // Interactive Sandbox", labHeading: "Interactive 6-in-1 Zero-API PoC Lab", labSubtitle: "Every simulator below runs 100% locally in your browser with zero external API keys.",
+        tab1Title: "1. Vision & Defect Inspector", tab2Title: "2. Workflow ROI Simulator", tab3Title: "3. Edge-to-Cloud Configurator", tab4Title: "4. Drone Delivery Run Game", tab5Title: "5. Digital RSVP Invitation", tab6Title: "6. Micro-Website Storefront",
+        vTitle: "Real-Time Vision & Defect Inspector", vScene1Title: "Industrial PCB Inspection", vScene2Title: "Retail Shelf & Café Bar", vScene3Title: "Logistics Parcel Sorting", vConfLabel: "Confidence Threshold", vScopeBtn: "Inquire →", vHudLat: "LATENCY", vHudDef: "DEFECTS",
+        rpaTitle: "Workflow Automation & ROI Simulator", rpaWeeklyHoursLabel: "Weekly Manual Hours", rpaRateLabel: "Hourly Labor Cost (USD $)", rpaRunBtn: "Run Playwright + Sheets Sync Simulation →", rpaOutHoursLabel: "Annual Hours Saved", rpaOutSavingsLabel: "Annual USD Savings", rpaOutPaybackLabel: "Est. Payback",
+        arch1Name: "NVIDIA Jetson Orin", arch1Use: "Air-gapped industrial edge node for 1–4 cameras.", arch2Name: "Local RTX Workstation", arch2Use: "Multi-stream RTSP node + private local LLM/RAG.", arch3Name: "Hybrid Cloud-Edge", arch3Use: "Local filtering with encrypted Google Sheets telemetry.", archSelectBtn: "Select Tier →",
+        gameTitle: "Drone Delivery Run", gameDesc: "Collect Teal Data Pods (+10 pts) and avoid Red Barriers using mouse, ↑/↓ keys, or touch.", gameScoreLbl: "SCORE", gameBestLbl: "BEST", gameShieldLbl: "SHIELD", gameBtnUp: "↑ UP", gameBtnDown: "↓ DOWN", gameBtnStart: "Start / Restart",
+        rsvpTitle: "Digital RSVP Event Invitation Simulator", rsvpTheme1: "Tech Summit", rsvpTheme2: "Executive Gala", rsvpTheme3: "Garden Party", rsvpNameLbl: "Guest Name", rsvpStatusLbl: "Status", rsvpOptAttend: "Attending (VIP)", rsvpOptPlus1: "Attending + 1", rsvpOptDecline: "Decline",
+        webTitle: "Instant Micro-Website & Group-Order Demo", webBannerTitle: "Kuro Studio Pour-Over & Pastry", webCartTitle: "Live Cart", webClearBtn: "Clear", webTotalLbl: "Subtotal (USD)",
+        formKicker: "04 // Client Intake", formHeading: "Client Requirements Form", formSubtitle: "Submit your project scope below. Submissions save locally (ch8_inquiries) with 1-click UTF-8 CSV export and sync directly to Google Sheets when GOOGLE_SCRIPT_URL is configured.",
+        formTermsReminder: "50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions • Client-owned accounts.",
+        fldName: "Contact Name", fldCompany: "Company / Org", fldEmail: "Email", fldCategory: "Project / Offer Category", fldBudget: "Budget Tier (USD)", fldTimeline: "Timeline", fldPayment: "Payment Preference", fldReq: "Requirements",
+        btnSubmit: "Submit Inquiry →", btnExportCsv: "Export CSV", btnClearLog: "Clear",
+        logHeading: "Offline Submissions Log", thClient: "Client", thCategory: "Offer / Service", thBudget: "Budget (USD)", thPayment: "Payment", thStatus: "Status", thReq: "Requirements",
+        footerCopy: "© 2026 ch8. Applied AI & Zero-API Workflow Automation Studio.",
+        modalTitle: "Google Sheets Webhook Setup", modalSaveBtn: "Save", modalStepsHeading: "Apps Script Setup (Code.gs):", modalCopyBtn: "Copy Code",
+        modalStep1: "Open Google Sheets → Extensions → Apps Script.", modalStep2: "Paste the code below into Code.gs and click Save.", modalStep3: "Deploy → New deployment → Web app (Execute as: Me, Access: Anyone).", modalStep4: "Paste the URL into GOOGLE_SCRIPT_URL in index.html or above.",
+      },
+      zh: {
+        brandSub: "實戰 AI 與自動化工作室", brandTagline: "免 API 靜態部署",
+        navOffers: "B2B 方案", navCapabilities: "12 大服務", navPocLab: "互動實驗室", navInquiry: "需求洽談",
+        btnSheetsSetup: "Google 試算表串接", btnSheetsShort: "試算表",
+        heroBadge: "實戰 AI、BI 數據分析與免 API 自動化工作室",
+        heroTitle1: "高投報率 AI、BI 與", heroTitleHighlight: "免 API 工作流程自動化", heroTitle2: "100% 客戶帳號自主擁有。",
+        heroSubtitle: "ch8 提供標準化 B2B 自動化方案、邊緣視覺品管、BI 儀表板、本地化翻譯與 AI 培訓、互動小遊戲、RSVP 邀請函與微網站，全數部署於您的自有帳號中。",
+        heroCtaOffers: "探索 B2B 自動化方案", heroCtaLab: "啟動互動實驗室",
+        heroTermsBanner: "50% 訂金、25% 第一階段里程碑、25% 完工驗收 • 最多 2 次修改",
+        heroImgBadge: "邊緣 AI 主機 → 雲邊混合數據分析與工作流（台北工作室）",
+        heroImgTag: "ch8 // 實機架構",
+        gal1Tag: "AI 核心", gal1Title: "AI 神經網路、視覺掃描與工作流程架構",
+        gal2Tag: "邊緣視覺", gal2Title: "自動化工業 PCB 電腦視覺與邊緣檢測",
+        gal3Tag: "RPA 與營運", gal3Title: "零接觸工作流程自動化與後勤系統",
+        gal4Tag: "數位應用", gal4Title: "微網站店面、VIP 數位 RSVP 邀請函與無人機小遊戲",
+        gal5Tag: "POS 與零售", gal5Title: "咖啡/零售 POS 數據同步與自動化庫存追蹤",
+        gal6Tag: "光學檢測室", gal6Title: "光學 PCB 檢測實驗室、邊緣硬體與即時分析",
+        tab1ImgCap: "光學 PCB 檢測實驗室 • 邊緣硬體與即時分析",
+        tab2ImgCap1: "零接觸後勤自動化系統",
+        tab2ImgCap2: "咖啡 / 零售 POS 至試算表自動化",
+        tab3ImgCap: "邊緣檢測硬體與自動化 PCB 視覺",
+        tab4ImgCap: "互動式 HTML5 行銷活動小遊戲",
+        tab5ImgCap: "VIP 數位 RSVP 邀請函與即時名單同步",
+        tab6ImgCap: "極速咖啡 / 零售微網站與 POS 同步",
+        apiIntegrationNote: "客戶專案皆可整合第三方 API（使用客戶自有帳號與金鑰）。本作品集示範為節省額外費用，刻意採用零 API 架構運行。",
+        stat1Lbl: "B2B 方案", stat1Val: "3 大套餐", stat1Sub: "固定 USD 報價與維運",
+        stat2Lbl: "核心服務", stat2Val: "12 項服務", stat2Sub: "AI、數據、網頁與媒體",
+        stat3Lbl: "付款方式", stat3Sub: "最多 2 次修改",
+        stat4Lbl: "互動沙盒", stat4Val: "6 大展示", stat4Sub: "瀏覽器免 API 執行",
+        offKicker: "01 // 標準化 B2B 自動化方案", offHeading: "B2B 自動化解決方案",
+        offSubtitle: "透明 USD 報價、快速回收成本。所有專案皆採「50% 訂金、25% 第一階段里程碑、25% 完工驗收 • 最多 2 次修改」，部署於客戶自有工具帳號中。",
+        offBadgeTerms: "50/25/25 付款 • 最多 2 次修改 • 客戶自有帳號", offPopular: "最快回本",
+        offMilestone: "50/25/25 • 最多 2 次修改", offBuildLbl: "一次性建置費 (USD)", btnSelectOffer: "選擇此方案 →",
+        offSharedOwnership: "客戶自有工具帳號 • 50/25/25 • 最多 2 次修改",
+        off1Badge: "方案 01 // 營運報表", off1Title: "零接觸營運與營收日報系統", off1Desc: "自動整合銷售、POS、廣告花費與庫存警報，定時推送高階管理摘要至 Slack、Email 或 Google 試算表。", off1Retainer: "月維運：$400 – $900 / 月", off1D1: "跨系統 POS / ERP / CRM 自動擷取至 Google 試算表", off1D2: "異常警示與 KPI 摘要定時推送至 Slack / Email",
+        off2Badge: "方案 02 // 業務開發", off2Title: "24/7 AI 潛客進件與篩選系統", off2Desc: "全天候自動化名單擷取、潛客評分、試算表/CRM 補全與即時個人化回覆分流，絕不錯失高價值客戶。", off2Retainer: "月維運：$350 – $850 / 月", off2D1: "網頁 / LINE / Email 名單自動擷取與評分規則", off2D2: "全天候自動草擬回覆並分派預約連結",
+        off3Badge: "方案 03 // 財務後勤", off3Title: "後勤發票與單據自動處理系統", off3Desc: "自動進行 OCR 文字擷取、明細核對、重複發票檢查，並將供應商發票與採購單寫入結構化帳本。", off3Retainer: "月維運：$500 – $1,200 / 月", off3D1: "PDF / 掃描檔 OCR 解析並寫入 Google 試算表", off3D2: "統編、金額不符與重複請款自動標記警示",
+        offFootNote: "50% 訂金、25% 第一階段里程碑、25% 完工驗收 • 最多 2 次修改。所有流程皆運行於您的自有工具帳號中，零廠商綁定。",
+        offCurrencyNote: "所有報價皆以 USD ($) 計價",
+        capKicker: "02 // 完整服務目錄", capHeading: "12 大核心能力與服務", capSubtitle: "涵蓋實戰 AI、大數據分析、專業本地化翻譯、網頁與遊戲開發、無人機拍攝與企業培訓。", capLinkLab: "開啟 6 合 1 實驗室 →",
+        s1Title: "電腦視覺與瑕疵檢測", s1Desc: "即時 YOLOv8/v10/v12 與 OpenCV 管線，適用於工業 PCB 品管、零售貨架巡檢與物流包裹 OCR。", btnDemo1: "展示 1 →",
+        s2Title: "工作流程 RPA 與資料自動化", s2Desc: "無頭 Playwright 機器人、Google Apps Script 與試算表管線，取代重複性的 ERP/POS 人工登打。", btnDemo2: "展示 2 →",
+        s3Title: "邊緣至雲端 AI 運算架構", s3Desc: "NVIDIA Jetson Orin 或地端 RTX 工作站私有推論，可選配加密雲邊混合摘要同步。", btnDemo3: "展示 3 →",
+        s4Title: "互動 HTML5 網頁小遊戲", s4Desc: "流暢 60 FPS 離線 Canvas 小遊戲，專為品牌活動、展覽互動機台與行動端互動打造。", btnPlay4: "試玩 4 →",
+        s5Title: "數位 RSVP 活動邀請函", s5Desc: "VIP 電子通行證、QR 報到準備、客製化活動主題與即時 Google 試算表賓客名單同步。", btnDemo5: "展示 5 →",
+        s6Title: "極速微網站與團購店面", s6Desc: "免 API 靜態網站、快閃菜單與團購購物車，免費託管於 GitHub Pages 或 Netlify。", btnDemo6: "展示 6 →",
+        s7Title: "大數據分析與 BI 儀表板", s7Desc: "Python、R 與 SQL 分析管線，搭配高階 KPI 追蹤儀表板與自動化趨勢報表。",
+        s8Title: "社群媒體經營與內容管線", s8Desc: "自動化排程工作流、雙語文案撰寫與 AI 輔助視覺素材產製，提升品牌穩定曝光。",
+        s9Title: "ESG、財務與行銷翻譯 / 本地化", s9Desc: "高精準度 EN ↔ 繁中本地化服務，專精 ESG 永續報告書、財報文件與品牌行銷（支援 Trados）。",
+        s10Title: "AI 資料標註與模型品管", s10Desc: "精準邊界框標註、機器翻譯譯後編輯（MTPE）與電腦視覺/大型語言模型品質評估。",
+        s11Title: "無人機空拍與地理空間資料蒐集", s11Desc: "無人機測繪流程、空拍影像蒐集、正射影像前處理與巡檢專用地理空間資料集建置。",
+        s12Title: "AI 工作流程培訓與企業工作坊", s12Desc: "實務導向企業內訓，涵蓋提示工程、無程式碼/低程式碼自動化與日常 AI 生產力提升。",
+        btnInquire: "洽詢 →",
+        labKicker: "03 // 互動式沙盒", labHeading: "互動式 6 合 1 免 API 實驗室", labSubtitle: "下方所有模擬器皆在您的瀏覽器本地端 100% 獨立運作，無需外部 API 金鑰。",
+        tab1Title: "1. 即時視覺瑕疵檢測", tab2Title: "2. 工作流程效益試算", tab3Title: "3. 邊緣至雲端架構配置", tab4Title: "4. 無人機快遞小遊戲", tab5Title: "5. 數位 RSVP 邀請函", tab6Title: "6. 極速微網站與團購",
+        vTitle: "即時電腦視覺與瑕疵檢測", vScene1Title: "工業 PCB 電路板檢測", vScene2Title: "零售貨架與咖啡吧檯", vScene3Title: "物流包裹條碼分揀", vConfLabel: "信心度門檻", vScopeBtn: "洽詢 →", vHudLat: "延遲", vHudDef: "異常數",
+        rpaTitle: "工作流程自動化與 ROI 試算", rpaWeeklyHoursLabel: "每週人工重複時數", rpaRateLabel: "平均時薪成本 (USD $)", rpaRunBtn: "執行 Playwright + 試算表同步模擬 →", rpaOutHoursLabel: "年度節省工時", rpaOutSavingsLabel: "年度節省 (USD)", rpaOutPaybackLabel: "預估回本",
+        arch1Name: "NVIDIA Jetson Orin", arch1Use: "離線隔離工業邊緣節點（1–4 路攝影機）。", arch2Name: "本地端 RTX 工作站", arch2Use: "多路 RTSP 串流與地端私有 LLM / RAG。", arch3Name: "雲邊混合架構", arch3Use: "地端推論過濾搭配加密試算表摘要同步。", archSelectBtn: "選擇此架構 →",
+        gameTitle: "無人機快遞挑戰", gameDesc: "使用滑鼠、↑/↓ 鍵或觸控，收集青色能量艙 (+10 分) 並閃避紅色障礙。", gameScoreLbl: "分數", gameBestLbl: "最高分", gameShieldLbl: "護盾", gameBtnUp: "↑ 向上", gameBtnDown: "↓ 向下", gameBtnStart: "開始 / 重玩",
+        rsvpTitle: "數位 RSVP 活動邀請函模擬器", rsvpTheme1: "科技高峰會", rsvpTheme2: "企業晚宴", rsvpTheme3: "花園派對", rsvpNameLbl: "賓客姓名", rsvpStatusLbl: "出席狀態", rsvpOptAttend: "出席 (VIP)", rsvpOptPlus1: "出席 + 1", rsvpOptDecline: "不克出席",
+        webTitle: "極速微網站與團購下單展示", webBannerTitle: "Kuro Studio 手沖與甜點", webCartTitle: "即時購物車", webClearBtn: "清空", webTotalLbl: "小計 (USD)",
+        formKicker: "04 // 客戶需求填寫", formHeading: "客戶專案需求單", formSubtitle: "請於下方提交專案需求。系統會自動儲存於本地端 (ch8_inquiries) 並支援 UTF-8 CSV 匯出；設定 GOOGLE_SCRIPT_URL 後即可同步至 Google 試算表。",
+        formTermsReminder: "50% 訂金、25% 第一階段里程碑、25% 完工驗收 • 最多 2 次修改 • 客戶自有帳號。",
+        fldName: "聯絡人姓名", fldCompany: "公司 / 組織", fldEmail: "電子信箱", fldCategory: "專案 / 方案類別", fldBudget: "預算區間 (USD)", fldTimeline: "預計時程", fldPayment: "付款方式偏好", fldReq: "詳細需求說明",
+        btnSubmit: "送出需求單 →", btnExportCsv: "匯出 CSV", btnClearLog: "清除",
+        logHeading: "離線提交紀錄表", thClient: "客戶", thCategory: "方案 / 服務", thBudget: "預算 (USD)", thPayment: "付款", thStatus: "狀態", thReq: "需求摘要",
+        footerCopy: "© 2026 ch8。實戰 AI 與免 API 工作流程自動化工作室。",
+        modalTitle: "Google 試算表 Webhook 串接教學", modalSaveBtn: "儲存", modalStepsHeading: "Apps Script 設定 (Code.gs)：", modalCopyBtn: "複製程式碼",
+        modalStep1: "開啟 Google 試算表 → 擴充功能 → Apps Script。", modalStep2: "將下方程式碼貼入 Code.gs 並點擊儲存。", modalStep3: "部署 → 新增部署作業 → 網頁應用程式（執行身分：我，存取權限：所有人）。", modalStep4: "將產生的網址貼入 index.html 的 GOOGLE_SCRIPT_URL 或上方欄位。",
+      }
+    };
+
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
+    function getActiveWebhookUrl() { return (GOOGLE_SCRIPT_URL || localStorage.getItem(OVERRIDE_KEY) || "").trim(); }
+    function notifyUser(msg) {
+      const el = document.getElementById("ch8Toast");
+      document.getElementById("ch8ToastMsg").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__ch8T);
+      window.__ch8T = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+    function toggleMobileMenu() { document.getElementById("mobileMenuDrawer").classList.toggle("hidden"); }
+
+    function setLanguage(lang) {
+      currentLang = lang === "zh" ? "zh" : "en";
+      localStorage.setItem(LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang === "zh" ? "zh-Hant-TW" : "en";
+      document.getElementById("langBtn-en").className = currentLang === "en" ? "px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-bold bg-blue-600 text-white shadow-sm" : "px-2.5 py-1.5 rounded-[10px] text-xs font-mono font-semibold text-slate-600";
+      document.getElementById("langBtn-zh").className = currentLang === "zh" ? "px-2.5 py-1.5 rounded-[10px] text-xs font-bold bg-blue-600 text-white shadow-sm" : "px-2.5 py-1.5 rounded-[10px] text-xs font-semibold text-slate-600";
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k]; });
+      recalculateRoi();
+      resetRpaTerminal();
+      selectArchTier(selectedArchTierId, true);
+      setRsvpTheme(activeRsvpTheme, true);
+      renderStoreCatalog();
+      renderStoreCart();
+      renderClientLogTable();
+      refreshWebhookBadges();
+    }
+
+    function switchPocTab(tabName) {
+      document.querySelectorAll(".poc-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`pocPanel-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".poc-tab-btn").forEach(b => b.className = "poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-white text-left flex items-center justify-between");
+      document.getElementById(`pocTabBtn-${tabName}`).className = "poc-tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm text-left flex items-center justify-between";
+      if (tabName === "vision") resizeVisionCanvas();
+      if (tabName === "game") resizeMiniGameCanvas();
+    }
+    function openPocModule(tab) { switchPocTab(tab); document.getElementById("poc-lab").scrollIntoView({ behavior: "smooth" }); }
+
+    function selectServiceAndScroll(category, budget, noteKey) {
+      document.getElementById("inpCategory").value = category;
+      document.getElementById("inpBudget").value = budget;
+      const termEn = " (50% down payment, 25% first milestone, 25% upon completion • Maximum of 2 revisions).";
+      const termZh = "（50% 訂金、25% 第一階段里程碑、25% 完工驗收 • 最多 2 次修改）。";
+      document.getElementById("inpRequirements").value = currentLang === "zh"
+        ? `希望洽詢「${category}」專案${termZh}`
+        : `Interested in scoping: ${category}${termEn}`;
+      document.getElementById("client-inquiry").scrollIntoView({ behavior: "smooth" });
+      notifyUser(currentLang === "zh" ? `已預選：${category}` : `Pre-selected: ${category}`);
+    }
+
+    // ---- TAB 1: VISION INSPECTOR ----
+    let activeVisionScene = "pcb", visionConfThreshold = 0.55, visionPaused = false, scanLineY = 0, prevTs = performance.now();
+    const VISION_SCENES = {
+      pcb: { header: "ch8-vision // PCB_AOI_LINE_01", items: [{ l:"IC_QFP_OK",c:0.95,x:0.15,y:0.22,w:0.22,h:0.26,d:false },{ l:"SOLDER_BRIDGE",c:0.78,x:0.62,y:0.24,w:0.22,h:0.26,d:true },{ l:"TRACE_SCRATCH",c:0.39,x:0.46,y:0.6,w:0.24,h:0.2,d:true }] },
+      retail: { header: "ch8-vision // RETAIL_CAFE_BAR", items: [{ l:"SKU_FULL",c:0.94,x:0.14,y:0.2,w:0.22,h:0.25,d:false },{ l:"OUT_OF_STOCK",c:0.81,x:0.62,y:0.2,w:0.22,h:0.25,d:true },{ l:"TAG_WARN",c:0.42,x:0.44,y:0.58,w:0.25,h:0.2,d:true }] },
+      logistics: { header: "ch8-vision // PARCEL_OCR_02", items: [{ l:"WAYBILL_OK",c:0.92,x:0.16,y:0.24,w:0.25,h:0.32,d:false },{ l:"CRUSHED_BOX",c:0.74,x:0.52,y:0.26,w:0.22,h:0.32,d:true },{ l:"TAPE_LOW",c:0.36,x:0.36,y:0.64,w:0.24,h:0.18,d:true }] }
+    };
+    function setVisionScene(k) {
+      activeVisionScene = k;
+      document.getElementById("visionCanvasHeader").textContent = VISION_SCENES[k].header;
+      document.querySelectorAll(".vision-scene-btn").forEach(b => b.className = "vision-scene-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs");
+      document.getElementById(`visionSceneBtn-${k}`).className = "vision-scene-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-xs";
+    }
+    function handleVisionSlider() { visionConfThreshold = parseFloat(document.getElementById("visionConfSlider").value); document.getElementById("visionConfDisplay").textContent = visionConfThreshold.toFixed(2); }
+    function toggleVisionPause() { visionPaused = !visionPaused; document.getElementById("visionPauseBtn").textContent = visionPaused ? "Resume" : "Pause"; document.getElementById("streamStateBadge").textContent = visionPaused ? "PAUSED" : "LIVE"; }
+    function resizeVisionCanvas() {
+      const c = document.getElementById("visionCanvasContainer"), cv = document.getElementById("visionCanvas");
+      if (!c || !cv) return; const r = c.getBoundingClientRect(); if (r.width > 0) { cv.width = r.width; cv.height = r.height; }
+    }
+    function drawVision(now) {
+      const cv = document.getElementById("visionCanvas");
+      if (cv && cv.width > 0) {
+        const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
+        if (!visionPaused) { const dt = Math.max(1, now - prevTs); prevTs = now; if (Math.random() < 0.15) { document.getElementById("visionHudFps").textContent = Math.min(60, 1000/dt).toFixed(1); document.getElementById("visionHudLatency").textContent = `${(10.8+Math.random()*2).toFixed(1)}ms`; } scanLineY = (scanLineY + 1.8) % h; }
+        ctx.fillStyle = "#081421"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(45,212,191,0.35)"; ctx.beginPath(); ctx.moveTo(0, scanLineY); ctx.lineTo(w, scanLineY); ctx.stroke();
+        let defs = 0;
+        VISION_SCENES[activeVisionScene].items.filter(i => i.c >= visionConfThreshold).forEach(i => {
+          if (i.d) defs++;
+          const x = i.x*w, y = i.y*h, bw = i.w*w, bh = i.h*h;
+          ctx.strokeStyle = i.d ? "#fb7185" : "#2dd4bf"; ctx.lineWidth = 2; ctx.strokeRect(x, y, bw, bh);
+          ctx.fillStyle = i.d ? "#e11d48" : "#0d9488"; ctx.fillRect(x, Math.max(0,y-18), 118, 18);
+          ctx.fillStyle = "#fff"; ctx.font = "600 11px JetBrains Mono"; ctx.fillText(`${i.l} ${(i.c*100).toFixed(0)}%`, x+4, Math.max(13,y-5));
+        });
+        document.getElementById("visionHudDefects").textContent = defs;
+      }
+      requestAnimationFrame(drawVision);
+    }
+
+    // ---- TAB 2: WORKFLOW ROI SIMULATOR ----
+    function recalculateRoi() {
+      const wk = Number(document.getElementById("roiWeeklyHoursSlider").value);
+      const rate = Number(document.getElementById("roiRateSlider").value);
+      document.getElementById("roiWeeklyHoursVal").textContent = currentLang === "zh" ? `${wk} 小時 / 週` : `${wk} hrs / wk`;
+      document.getElementById("roiRateVal").textContent = `$${rate} USD / hr`;
+      const annualHrs = Math.round(wk * 52 * 0.85);
+      const annualUsd = Math.round(annualHrs * rate);
+      const payback = Math.max(0.5, 3500 / Math.max(1, annualUsd / 52));
+      document.getElementById("roiOutHours").textContent = currentLang === "zh" ? `${annualHrs.toLocaleString()} 小時` : `${annualHrs.toLocaleString()} hrs`;
+      document.getElementById("roiOutSavings").textContent = `$${annualUsd.toLocaleString()} USD`;
+      document.getElementById("roiOutPayback").textContent = currentLang === "zh" ? `${payback.toFixed(1)} 週` : `${payback.toFixed(1)} Weeks`;
+    }
+    function resetRpaTerminal() {
+      const el = document.getElementById("rpaTerminalOutput");
+      if (el) el.innerHTML = `<div class="text-slate-400">[ch8-rpa] ${currentLang === "zh" ? "無頭 Playwright 工作節點就緒（零外部 API）。" : "Headless Playwright worker ready (zero external API)."}</div>`;
+    }
+    function runAutomationSimulation() {
+      const el = document.getElementById("rpaTerminalOutput"), b = document.getElementById("rpaTerminalBadge");
+      b.textContent = "RUNNING..."; el.innerHTML = "";
+      const msgs = ["[ch8-rpa] Extracting daily ERP/POS rows...", "[ch8-rpa] Normalizing USD currency & deduplicating SKUs...", "[ch8-rpa] POST JSON -> Google Apps Script doPost(e)...", "[ch8-rpa] COMPLETE: Synced to Google Sheets in 1.2s."];
+      msgs.forEach((m, i) => setTimeout(() => { const d = document.createElement("div"); d.className = i===3?"text-emerald-400":"text-sky-300"; d.textContent = m; el.appendChild(d); if(i===3) b.textContent="SYNCED"; }, i*550));
+    }
+
+    // ---- TAB 3: EDGE CONFIGURATOR ----
+    let selectedArchTierId = 1;
+    const ARCH = {
+      1: { t: "NVIDIA Jetson Orin", dEn: "Air-gapped industrial edge node with TensorRT quantization.", dZh: "離線隔離工業邊緣節點，內建 TensorRT 模型量化。" },
+      2: { t: "Local RTX Workstation", dEn: "On-premise LAN server for 8–16 RTSP streams and private LLM/RAG.", dZh: "企業內網工作站，支援 8–16 路 RTSP 串流與私有 LLM。" },
+      3: { t: "Hybrid Cloud-Edge", dEn: "Edge filtering with encrypted JSON telemetry pushed to Google Sheets.", dZh: "地端即時過濾，加密 JSON 統計摘要同步至 Google 試算表。" }
+    };
+    function selectArchTier(id, skipStyle) {
+      selectedArchTierId = id;
+      if (!skipStyle) {
+        [1,2,3].forEach(i => document.getElementById(`archCard-${i}`).className = i===id ? "arch-tier-card cursor-pointer rounded-2xl p-5 border-2 border-blue-600 bg-white shadow-sm" : "arch-tier-card cursor-pointer rounded-2xl p-5 border border-slate-200 bg-white hover:border-blue-300");
+      }
+      document.getElementById("archDetailTitle").textContent = `Selected: ${ARCH[id].t}`;
+      document.getElementById("archDetailDesc").textContent = currentLang === "zh" ? ARCH[id].dZh : ARCH[id].dEn;
+    }
+
+    // ---- TAB 4: MINI-GAME ----
+    const gs = { run: false, over: false, score: 0, best: 0, lives: 3, y: 0.5, ty: 0.5, ents: [], sp: 0, last: performance.now() };
+    function resizeMiniGameCanvas() { const c = document.getElementById("gameCanvasContainer"), cv = document.getElementById("miniGameCanvas"); if (!c || !cv) return; const r = c.getBoundingClientRect(); if (r.width > 0) { cv.width = r.width; cv.height = r.height; } }
+    function startOrRestartGame() { resizeMiniGameCanvas(); gs.run = true; gs.over = false; gs.score = 0; gs.lives = 3; gs.ents = []; updateGameHud(); document.getElementById("gameStatusText").textContent = "ACTIVE"; }
+    function nudgeDrone(px) { if (!gs.run) startOrRestartGame(); gs.ty = Math.max(0.1, Math.min(0.9, gs.ty + px/300)); }
+    function updateGameHud() { document.getElementById("gameScoreDisplay").textContent = gs.score; document.getElementById("gameBestDisplay").textContent = gs.best; document.getElementById("gameLivesDisplay").textContent = gs.lives; }
+    function initGameInputs() {
+      const cv = document.getElementById("miniGameCanvas");
+      cv.addEventListener("mousemove", e => { if (gs.run) { const r = cv.getBoundingClientRect(); gs.ty = Math.max(0.1, Math.min(0.9, (e.clientY - r.top)/r.height)); } });
+      cv.addEventListener("click", () => { if (!gs.run) startOrRestartGame(); });
+      cv.addEventListener("touchmove", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); gs.ty = Math.max(0.1, Math.min(0.9, (e.touches[0].clientY - r.top)/r.height)); }, { passive: false });
+      window.addEventListener("keydown", e => { if (!document.getElementById("pocPanel-game").classList.contains("hidden")) { if (e.key === "ArrowUp") { e.preventDefault(); nudgeDrone(-28); } if (e.key === "ArrowDown") { e.preventDefault(); nudgeDrone(28); } } });
+    }
+    function gameLoop(now) {
+      const cv = document.getElementById("miniGameCanvas");
+      if (cv && cv.width > 0) {
+        const ctx = cv.getContext("2d"), w = cv.width, h = cv.height, dt = Math.min(0.05, (now - gs.last)/1000); gs.last = now;
+        ctx.fillStyle = "#0a1628"; ctx.fillRect(0, 0, w, h);
+        gs.y += (gs.ty - gs.y) * Math.min(1, dt * 10);
+        const dx = w*0.16, dy = gs.y*h, r = 14;
+        if (gs.run) {
+          gs.sp += dt; if (gs.sp > 0.75) { gs.sp = 0; gs.ents.push({ x: 1.05, y: 0.15 + Math.random()*0.7, pod: Math.random() < 0.55 }); }
+          for (let i = gs.ents.length - 1; i >= 0; i--) {
+            const e = gs.ents[i]; e.x -= 0.45 * dt;
+            if (Math.hypot(e.x*w - dx, e.y*h - dy) < r*1.8) {
+              if (e.pod) { gs.score += 10; if (gs.score > gs.best) gs.best = gs.score; } else { gs.lives--; if (gs.lives <= 0) { gs.run = false; gs.over = true; document.getElementById("gameStatusText").textContent = "GAME OVER"; } }
+              updateGameHud(); gs.ents.splice(i, 1); continue;
+            }
+            if (e.x < -0.1) gs.ents.splice(i, 1);
+          }
+        }
+        gs.ents.forEach(e => { ctx.fillStyle = e.pod ? "#14b8a6" : "#f43f5e"; ctx.beginPath(); ctx.arc(e.x*w, e.y*h, 11, 0, Math.PI*2); ctx.fill(); });
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(dx-r, dy-10, r*2, 20);
+        if (!gs.run) { ctx.fillStyle = "#fff"; ctx.font = "700 18px Inter"; ctx.textAlign = "center"; ctx.fillText(gs.over ? `SCORE: ${gs.score}` : "CLICK OR TAP TO PLAY", w/2, h/2); ctx.textAlign = "left"; }
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ---- TAB 5: RSVP ----
+    let activeRsvpTheme = "modern";
+    function setRsvpTheme(k, skip) {
+      activeRsvpTheme = k;
+      if (!skip) {
+        document.querySelectorAll(".rsvp-theme-btn").forEach(b => b.className = "rsvp-theme-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700");
+        document.getElementById(`rsvpThemeBtn-${k}`).className = "rsvp-theme-btn py-2 px-3 rounded-xl text-xs font-semibold border-2 border-blue-600 bg-blue-50 text-blue-700";
+      }
+      const cls = { modern: "border-blue-200 from-white via-blue-50/50 to-teal-50/50", gala: "border-amber-300 from-white via-amber-50/60 to-slate-50", botanical: "border-teal-200 from-white via-emerald-50/50 to-teal-50/60" };
+      document.getElementById("rsvpPassCard").className = `rounded-3xl p-6 border-2 bg-gradient-to-br shadow-md ${cls[k]}`;
+      updateRsvpPreview();
+    }
+    function updateRsvpPreview() {
+      const n = document.getElementById("rsvpGuestName").value.trim() || "VIP Guest";
+      const sEl = document.getElementById("rsvpAttendance");
+      const sTxt = sEl.options[sEl.selectedIndex].textContent;
+      document.getElementById("rsvpPreviewName").textContent = n;
+      document.getElementById("rsvpPreviewStatus").textContent = sTxt;
+      document.getElementById("rsvpSheetRowPreview").textContent = JSON.stringify([n, sTxt, activeRsvpTheme]);
+    }
+
+    // ---- TAB 6: STOREFRONT ----
+    const PRODUCTS = [
+      { id: "yirga", en: "Yirgacheffe Pour-Over", zh: "耶加雪菲手沖", price: 6.5 },
+      { id: "matcha", en: "Uji Matcha Oat Latte", zh: "宇治抹茶燕麥拿鐵", price: 7.0 },
+      { id: "pastry", en: "Sea-Salt Kouign-Amann", zh: "海鹽焦糖酥餅", price: 5.5 },
+      { id: "box", en: "Drip Bag Box (10x)", zh: "濾掛咖啡禮盒 (10入)", price: 18.0 },
+    ];
+    let cart = [{ id: "yirga", q: 1 }, { id: "matcha", q: 1 }];
+    function setStoreTheme(c) {
+      const bg = { blue: "from-blue-600 to-teal-600", teal: "from-teal-600 to-emerald-600", amber: "from-slate-800 to-amber-700" };
+      document.getElementById("storeBannerHeader").className = `px-5 py-4 bg-gradient-to-r text-white flex justify-between items-center ${bg[c]}`;
+      ["blue","teal","amber"].forEach(k => document.getElementById(`storeTheme-${k}`).className = k===c ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white" : "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600");
+    }
+    function renderStoreCatalog() {
+      document.getElementById("storeCatalogGrid").innerHTML = PRODUCTS.map(p => `<div class="rounded-2xl border border-slate-200 p-3 flex justify-between items-center"><div><div class="text-xs font-bold">${currentLang==="zh"?p.zh:p.en}</div><div class="text-xs font-mono text-blue-600">$${p.price.toFixed(2)}</div></div><button type="button" onclick="addCart('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">+</button></div>`).join("");
+    }
+    function addCart(id) { const f = cart.find(i => i.id === id); if (f) f.q++; else cart.push({ id, q: 1 }); renderStoreCart(); }
+    function resetStoreCart() { cart = []; renderStoreCart(); }
+    function renderStoreCart() {
+      let sum = 0; const items = [];
+      document.getElementById("storeCartList").innerHTML = cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); sum += p.price*c.q; items.push(`${c.q}x ${p.en}`); return `<div class="flex justify-between font-mono"><span>${c.q}x ${currentLang==="zh"?p.zh:p.en}</span><span>$${(p.price*c.q).toFixed(2)}</span></div>`; }).join("") || `<div class="text-slate-400 text-center py-3">Empty</div>`;
+      document.getElementById("storeCartTotal").textContent = `$${sum.toFixed(2)}`;
+      document.getElementById("storeOrderJsonPreview").textContent = JSON.stringify({ orderId: "CH8-ORD-101", items: items.join(", "), totalUSD: `$${sum.toFixed(2)}` }, null, 2);
+    }
+
+    // ---- FORM, LOCALSTORAGE & UTF-8 CSV EXPORT ----
+    function getStored() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
+    function saveStored(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); renderClientLogTable(); }
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function renderClientLogTable() {
+      const list = getStored();
+      document.getElementById("logEntryCount").textContent = list.length;
+      document.getElementById("clientLogTableBody").innerHTML = list.length ? list.slice().reverse().map(r => `
+        <tr class="hover:bg-blue-50/30">
+          <td class="py-2.5 px-3 font-mono font-bold text-blue-600 whitespace-nowrap">${esc(r.id)}</td>
+          <td class="py-2.5 px-3"><b>${esc(r.fullName)}</b><div class="text-[11px] text-slate-500">${esc(r.workEmail)}</div></td>
+          <td class="py-2.5 px-3 font-medium">${esc(r.category)}</td>
+          <td class="py-2.5 px-3 font-mono whitespace-nowrap">${esc(r.budget)}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(r.payment)}</td>
+          <td class="py-2.5 px-3 font-mono text-[10px]">${esc(r.syncStatus)}</td>
+          <td class="py-2.5 px-3 text-slate-600 max-w-xs">${esc(r.requirements)}</td>
+        </tr>`).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-400 font-mono">${currentLang==="zh"?"尚無紀錄":"No submissions yet."}</td></tr>`;
+    }
+    async function handleInquirySubmit(e) {
+      e.preventDefault();
+      const list = getStored(), url = getActiveWebhookUrl();
+      const row = {
+        id: `CH8-2026-${String(list.length + 1).padStart(3, "0")}`,
+        timestamp: new Date().toISOString(),
+        fullName: document.getElementById("inpFullName").value.trim(),
+        company: document.getElementById("inpCompany").value.trim(),
+        workEmail: document.getElementById("inpWorkEmail").value.trim(),
+        category: document.getElementById("inpCategory").value,
+        budget: document.getElementById("inpBudget").value,
+        timeline: document.getElementById("inpTimeline").value,
+        payment: document.getElementById("inpPayment").value,
+        requirements: document.getElementById("inpRequirements").value.trim(),
+        syncStatus: url ? "Sheets POSTed" : "Local Saved"
+      };
+      if (url) { try { await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) }); } catch { row.syncStatus = "Local Offline"; } }
+      list.push(row); saveStored(list);
+      document.getElementById("inquirySuccessBanner").classList.remove("hidden");
+      document.getElementById("successBannerText").textContent = `${row.id} • ${row.syncStatus}`;
+      document.getElementById("ch8InquiryForm").reset();
+      notifyUser(`Saved ${row.id}`);
+    }
+    function exportInquiriesCsv() {
+      const list = getStored(); if (!list.length) { notifyUser("No data to export."); return; }
+      const cols = ["id","timestamp","fullName","company","workEmail","category","budget","timeline","payment","syncStatus","requirements"];
+      const csv = [cols.join(","), ...list.map(r => cols.map(c => `"${String(r[c]||"").replace(/"/g,'""')}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "ch8_client_inquiries_2026.csv"; a.click();
+    }
+    function clearStoredInquiries() { saveStored([]); document.getElementById("inquirySuccessBanner").classList.add("hidden"); }
+
+    function openSheetsModal() { document.getElementById("modalScriptUrlInput").value = getActiveWebhookUrl(); document.getElementById("sheetsSetupModal").classList.remove("hidden"); }
+    function closeSheetsModal() { document.getElementById("sheetsSetupModal").classList.add("hidden"); }
+    function saveModalWebhookUrl() { localStorage.setItem(OVERRIDE_KEY, document.getElementById("modalScriptUrlInput").value.trim()); refreshWebhookBadges(); closeSheetsModal(); notifyUser("Webhook URL saved."); }
+    function refreshWebhookBadges() {
+      const ok = !!getActiveWebhookUrl();
+      document.getElementById("headerWebhookDot").className = `w-2 h-2 rounded-full ${ok?"bg-emerald-500":"bg-amber-500"}`;
+      document.getElementById("formWebhookDot").className = `w-2.5 h-2.5 rounded-full ${ok?"bg-emerald-500":"bg-amber-500"}`;
+      document.getElementById("formWebhookLabel").textContent = ok ? (currentLang==="zh"?"Webhook 已啟用":"Webhook Active") : (currentLang==="zh"?"本地端 + CSV 就緒":"Local + CSV Ready");
+    }
+    function copyAppsScriptCode() {
+      const ta = document.createElement("textarea"); ta.value = document.getElementById("appsScriptSourceCode").textContent;
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      notifyUser("Copied Code.gs");
+    }
+
+    window.addEventListener("resize", () => { resizeVisionCanvas(); resizeMiniGameCanvas(); });
+    window.onload = function () {
+      initGameInputs();
+      setLanguage(currentLang);
+      resizeVisionCanvas();
+      resizeMiniGameCanvas();
+      requestAnimationFrame(drawVision);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
